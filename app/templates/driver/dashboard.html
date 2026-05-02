@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">欢迎回来，{{ current_user.username }}！</h4>
+                        <p class="mb-0 mt-1">今天是 {{ now.strftime('%Y年%m月%d日') }}</p>
+                    </div>
+                    <div class="text-end">
+                        <h6 class="mb-1">当前状态：</h6>
+                        <span class="badge bg-{{ 'success' if driver_info.status == 'available' else 'warning' }}">
+                            {% if driver_info.status == 'available' %}
+                                空闲
+                            {% elif driver_info.status == 'on_order' %}
+                                服务中
+                            {% else %}
+                                离线
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">总订单数</h6>
+                        <h2 class="mb-0">{{ total_orders }}</h2>
+                    </div>
+                    <div class="text-primary">
+                        <i class="bi bi-clipboard" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">待接单</h6>
+                        <h2 class="mb-0 text-warning">{{ pending_orders }}</h2>
+                    </div>
+                    <div class="text-warning">
+                        <i class="bi bi-bell" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">进行中</h6>
+                        <h2 class="mb-0 text-info">{{ in_progress_orders }}</h2>
+                    </div>
+                    <div class="text-info">
+                        <i class="bi bi-truck" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">总收入</h6>
+                        <h2 class="mb-0 text-success">¥{{ "%.2f"|format(total_earnings) }}</h2>
+                    </div>
+                    <div class="text-success">
+                        <i class="bi bi-cash-stack" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">最近订单</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>订单号</th>
+                                    <th>取货地址</th>
+                                    <th>送货地址</th>
+                                    <th>金额</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><small>{{ order.order_number }}</small></td>
+                                    <td><small>{{ order.pickup_address[:20] }}...</small></td>
+                                    <td><small>{{ order.destination_address[:20] }}...</small></td>
+                                    <td>¥{{ "%.2f"|format(order.total_cost) }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if order.status == 'assigned' else
+                                            'primary' if order.status == 'accepted' else
+                                            'secondary' if order.status == 'in_progress' else
+                                            'success' if order.status == 'completed' else
+                                            'danger'
+                                        }}">
+                                            {{ order.status|replace('_', ' ')|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('driver.order_detail', order_id=order.id) }}" class="btn btn-sm btn-outline-primary">
+                                            详情
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center">
+                        <a href="{{ url_for('driver.orders') }}" class="btn btn-outline-primary">
+                            查看全部订单
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3">暂无订单</p>
+                        <a href="{{ url_for('driver.available_orders') }}" class="btn btn-primary mt-2">
+                            查看可接订单
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('driver.available_orders') }}" class="btn btn-primary">
+                        <i class="bi bi-clipboard-check"></i> 可接订单
+                    </a>
+                    <a href="{{ url_for('driver.orders') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-clipboard"></i> 我的订单
+                    </a>
+                    <a href="{{ url_for('driver.settlements') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-cash-stack"></i> 结算记录
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">司机信息</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><strong>用户名：</strong>{{ current_user.username }}</li>
+                    <li class="mb-2"><strong>手机号：</strong>{{ current_user.phone }}</li>
+                    <li class="mb-2">
+                        <strong>评分：</strong>
+                        {% for i in range(1, 6) %}
+                            {% if i <= driver_info.rating|round(0) %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                            {% else %}
+                                <i class="bi bi-star text-secondary"></i>
+                            {% endif %}
+                        {% endfor %}
+                        ({{ "%.1f"|format(driver_info.rating) }})
+                    </li>
+                    <li class="mb-2"><strong>已完成订单：</strong>{{ driver_info.completed_orders }}单</li>
+                    <li class="mb-2"><strong>车牌号：</strong>{{ driver_info.license_plate }}</li>
+                    <li class="mb-2">
+                        <strong>车辆类型：</strong>
+                        {% if driver_info.vehicle_type == 'small' %}小型货车
+                        {% elif driver_info.vehicle_type == 'medium' %}中型货车
+                        {% else %}大型货车{% endif %}
+                    </li>
+                    <li><strong>注册时间：</strong>{{ current_user.created_at.strftime('%Y-%m-%d') }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

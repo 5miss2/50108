@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> 创建订单</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">搬家信息</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    {{ form.pickup_address.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                        {{ form.pickup_address(class="form-control", placeholder="请输入取货地址") }}
+                                    </div>
+                                    {% for error in form.pickup_address.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    {{ form.destination_address.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-flag"></i></span>
+                                        {{ form.destination_address(class="form-control", placeholder="请输入送货地址") }}
+                                    </div>
+                                    {% for error in form.destination_address.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form.move_date.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                        {{ form.move_date(class="form-control", type="date") }}
+                                    </div>
+                                    {% for error in form.move_date.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.move_time.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                                        {{ form.move_time(class="form-select") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">车型选择</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    {{ form.vehicle_type(class="form-select") }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-bicycle text-primary" style="font-size: 2rem;"></i>
+                                            <h6 class="mt-2">小型货车</h6>
+                                            <p class="text-muted small mb-0">适合小件搬家</p>
+                                            <p class="h5 text-primary mt-2">¥199起</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 border-primary">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-truck text-primary" style="font-size: 2rem;"></i>
+                                            <h6 class="mt-2">中型货车</h6>
+                                            <p class="text-muted small mb-0">适合普通搬家</p>
+                                            <p class="h5 text-primary mt-2">¥299起</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-truck-front text-primary" style="font-size: 2rem;"></i>
+                                            <h6 class="mt-2">大型货车</h6>
+                                            <p class="text-muted small mb-0">适合大型搬家</p>
+                                            <p class="h5 text-primary mt-2">¥399起</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">物品信息</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    {{ form.items_description.label(class="form-label") }}
+                                    {{ form.items_description(class="form-control", rows="3", placeholder="请描述您的物品，如：家具、家电、行李等（选填）") }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    {{ form.special_requirements.label(class="form-label") }}
+                                    {{ form.special_requirements(class="form-control", rows="3", placeholder="如有特殊要求请在此说明（选填）") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
