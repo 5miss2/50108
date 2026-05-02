@@ -110,21 +110,37 @@ def assign_order(order_id):
         
         if not driver_id:
             flash('请选择司机。', 'warning')
-            return redirect(url_for('admin.assign_order', order_id=order.id))
+            return redirect(url_for('admin.assign_order', order_id=order_id))
         
-        driver = Driver.query.get(driver_id)
+        try:
+            order = db.session.query(Order).filter(
+                Order.id == order_id
+            ).with_for_update().first()
+            
+            if not order or order.status != 'pending':
+                flash('该订单已被处理。', 'warning')
+                return redirect(url_for('admin.orders'))
+            
+            driver = db.session.query(Driver).filter(
+                Driver.id == driver_id
+            ).with_for_update().first()
+            
+            if not driver or driver.status != 'available':
+                flash('所选司机不可用。', 'danger')
+                return redirect(url_for('admin.assign_order', order_id=order_id))
+            
+            order.driver_id = driver.user_id
+            order.status = 'assigned'
+            
+            db.session.commit()
+            
+            flash('订单已成功派单！', 'success')
+            return redirect(url_for('admin.order_detail', order_id=order_id))
         
-        if not driver or driver.status != 'available':
-            flash('所选司机不可用。', 'danger')
-            return redirect(url_for('admin.assign_order', order_id=order.id))
-        
-        order.driver_id = driver.user_id
-        order.status = 'assigned'
-        
-        db.session.commit()
-        
-        flash('订单已成功派单！', 'success')
-        return redirect(url_for('admin.order_detail', order_id=order.id))
+        except Exception as e:
+            db.session.rollback()
+            flash('派单失败，请稍后重试。', 'danger')
+            return redirect(url_for('admin.assign_order', order_id=order_id))
     
     return render_template('admin/assign_order.html', 
                           title='派单',

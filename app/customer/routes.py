@@ -118,21 +118,41 @@ def cancel_order(order_id):
     if current_user.user_type != 'customer':
         abort(403)
     
-    order = Order.query.get_or_404(order_id)
+    try:
+        order = db.session.query(Order).filter(
+            Order.id == order_id
+        ).with_for_update().first()
+        
+        if not order:
+            abort(404)
+        
+        if order.customer_id != current_user.id:
+            abort(403)
+        
+        if order.status not in ['pending', 'assigned']:
+            flash('该订单无法取消。', 'danger')
+            return redirect(url_for('customer.order_detail', order_id=order.id))
+        
+        if order.status == 'assigned' and order.driver_id is not None:
+            driver = db.session.query(Driver).filter(
+                Driver.user_id == order.driver_id
+            ).with_for_update().first()
+            
+            if driver and driver.status == 'on_order':
+                driver.status = 'available'
+        
+        order.status = 'cancelled'
+        order.cancelled_at = datetime.utcnow()
+        
+        db.session.commit()
+        
+        flash('订单已取消。', 'info')
+        return redirect(url_for('customer.orders'))
     
-    if order.customer_id != current_user.id:
-        abort(403)
-    
-    if order.status not in ['pending', 'assigned']:
-        flash('该订单无法取消。', 'danger')
-        return redirect(url_for('customer.order_detail', order_id=order.id))
-    
-    order.status = 'cancelled'
-    order.cancelled_at = datetime.utcnow()
-    db.session.commit()
-    
-    flash('订单已取消。', 'info')
-    return redirect(url_for('customer.orders'))
+    except Exception as e:
+        db.session.rollback()
+        flash('取消订单失败，请稍后重试。', 'danger')
+        return redirect(url_for('customer.order_detail', order_id=order_id))
 
 @customer.route('/order/<int:order_id>/review', methods=['GET', 'POST'])
 @login_required

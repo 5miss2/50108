@@ -99,27 +99,49 @@ def accept_order(order_id):
     if current_user.user_type != 'driver':
         abort(403)
     
-    order = Order.query.get_or_404(order_id)
+    try:
+        order = db.session.query(Order).filter(
+            Order.id == order_id
+        ).with_for_update().first()
+        
+        if not order:
+            abort(404)
+        
+        if order.status != 'assigned':
+            flash('该订单无法接单。', 'danger')
+            return redirect(url_for('driver.order_detail', order_id=order_id))
+        
+        if order.driver_id is not None:
+            flash('该订单已被其他司机接走。', 'warning')
+            return redirect(url_for('driver.available_orders'))
+        
+        driver_info = db.session.query(Driver).filter(
+            Driver.user_id == current_user.id
+        ).with_for_update().first()
+        
+        if not driver_info:
+            flash('司机信息不存在，请联系管理员。', 'danger')
+            return redirect(url_for('driver.dashboard'))
+        
+        if driver_info.status != 'available':
+            flash('您当前状态不可接单，请先完成当前订单。', 'warning')
+            return redirect(url_for('driver.order_detail', order_id=order_id))
+        
+        order.driver_id = current_user.id
+        order.status = 'accepted'
+        order.accepted_at = datetime.utcnow()
+        
+        driver_info.status = 'on_order'
+        
+        db.session.commit()
+        
+        flash('接单成功！请及时联系客户。', 'success')
+        return redirect(url_for('driver.order_detail', order_id=order_id))
     
-    if order.status != 'assigned':
-        flash('该订单无法接单。', 'danger')
-        return redirect(url_for('driver.order_detail', order_id=order.id))
-    
-    driver_info = Driver.query.filter_by(user_id=current_user.id).first()
-    if driver_info.status != 'available':
-        flash('您当前状态不可接单，请先完成当前订单。', 'warning')
-        return redirect(url_for('driver.order_detail', order_id=order.id))
-    
-    order.driver_id = current_user.id
-    order.status = 'accepted'
-    order.accepted_at = datetime.utcnow()
-    
-    driver_info.status = 'on_order'
-    
-    db.session.commit()
-    
-    flash('接单成功！请及时联系客户。', 'success')
-    return redirect(url_for('driver.order_detail', order_id=order.id))
+    except Exception as e:
+        db.session.rollback()
+        flash('接单失败，请稍后重试。', 'danger')
+        return redirect(url_for('driver.available_orders'))
 
 @driver.route('/order/<int:order_id>/start', methods=['POST'])
 @login_required
@@ -127,21 +149,33 @@ def start_order(order_id):
     if current_user.user_type != 'driver':
         abort(403)
     
-    order = Order.query.get_or_404(order_id)
+    try:
+        order = db.session.query(Order).filter(
+            Order.id == order_id
+        ).with_for_update().first()
+        
+        if not order:
+            abort(404)
+        
+        if order.driver_id != current_user.id:
+            abort(403)
+        
+        if order.status != 'accepted':
+            flash('该订单无法开始服务。', 'danger')
+            return redirect(url_for('driver.order_detail', order_id=order_id))
+        
+        order.status = 'in_progress'
+        order.started_at = datetime.utcnow()
+        
+        db.session.commit()
+        
+        flash('服务已开始！', 'info')
+        return redirect(url_for('driver.order_detail', order_id=order_id))
     
-    if order.driver_id != current_user.id:
-        abort(403)
-    
-    if order.status != 'accepted':
-        flash('该订单无法开始服务。', 'danger')
-        return redirect(url_for('driver.order_detail', order_id=order.id))
-    
-    order.status = 'in_progress'
-    order.started_at = datetime.utcnow()
-    db.session.commit()
-    
-    flash('服务已开始！', 'info')
-    return redirect(url_for('driver.order_detail', order_id=order.id))
+    except Exception as e:
+        db.session.rollback()
+        flash('开始服务失败，请稍后重试。', 'danger')
+        return redirect(url_for('driver.orders'))
 
 @driver.route('/order/<int:order_id>/complete', methods=['POST'])
 @login_required
@@ -149,27 +183,45 @@ def complete_order(order_id):
     if current_user.user_type != 'driver':
         abort(403)
     
-    order = Order.query.get_or_404(order_id)
+    try:
+        order = db.session.query(Order).filter(
+            Order.id == order_id
+        ).with_for_update().first()
+        
+        if not order:
+            abort(404)
+        
+        if order.driver_id != current_user.id:
+            abort(403)
+        
+        if order.status != 'in_progress':
+            flash('该订单无法完成。', 'danger')
+            return redirect(url_for('driver.order_detail', order_id=order_id))
+        
+        driver_info = db.session.query(Driver).filter(
+            Driver.user_id == current_user.id
+        ).with_for_update().first()
+        
+        if not driver_info:
+            flash('司机信息不存在，请联系管理员。', 'danger')
+            return redirect(url_for('driver.dashboard'))
+        
+        order.status = 'completed'
+        order.completed_at = datetime.utcnow()
+        
+        driver_info.status = 'available'
+        driver_info.total_orders += 1
+        driver_info.completed_orders += 1
+        
+        db.session.commit()
+        
+        flash('订单已完成！', 'success')
+        return redirect(url_for('driver.order_detail', order_id=order_id))
     
-    if order.driver_id != current_user.id:
-        abort(403)
-    
-    if order.status != 'in_progress':
-        flash('该订单无法完成。', 'danger')
-        return redirect(url_for('driver.order_detail', order_id=order.id))
-    
-    order.status = 'completed'
-    order.completed_at = datetime.utcnow()
-    
-    driver_info = Driver.query.filter_by(user_id=current_user.id).first()
-    driver_info.status = 'available'
-    driver_info.total_orders += 1
-    driver_info.completed_orders += 1
-    
-    db.session.commit()
-    
-    flash('订单已完成！', 'success')
-    return redirect(url_for('driver.order_detail', order_id=order.id))
+    except Exception as e:
+        db.session.rollback()
+        flash('完成订单失败，请稍后重试。', 'danger')
+        return redirect(url_for('driver.orders'))
 
 @driver.route('/settlements')
 @login_required
