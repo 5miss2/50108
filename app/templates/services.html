@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 text-center mb-5">
+        <h2>我们的服务</h2>
+        <p class="text-muted">专业、高效、安全的搬家服务</p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-house"></i> 居民搬家</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 专业包装服务</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 家具拆装服务</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 贵重物品搬运</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 全程保险保障</li>
+                </ul>
+                <p class="text-muted">适合家庭日常搬家，提供从包装到搬运的一站式服务。</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-building"></i> 企业搬迁</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 办公设备搬运</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 服务器搬迁</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 文件资料打包</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 夜间/周末服务</li>
+                </ul>
+                <p class="text-muted">专业团队为企业提供高效、安全的搬迁服务，最小化业务中断。</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-box-seam"></i> 同城配送</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 快速上门取件</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 当日送达服务</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 实时物流跟踪</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 签收确认服务</li>
+                </ul>
+                <p class="text-muted">适合同城物品配送，快速、安全、可靠。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-clipboard-data"></i> 车型及价格</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>车型</th>
+                                <th>载重</th>
+                                <th>容积</th>
+                                <th>起步价</th>
+                                <th>超公里费</th>
+                                <th>适用场景</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-bicycle text-primary"></i> 小型货车</td>
+                                <td>500kg</td>
+                                <td>3m³</td>
+                                <td>¥199</td>
+                                <td>¥5/km</td>
+                                <td>小件搬家、学生搬家、同城配送</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-truck text-primary"></i> 中型货车</td>
+                                <td>1500kg</td>
+                                <td>10m³</td>
+                                <td>¥299</td>
+                                <td>¥8/km</td>
+                                <td>普通家庭搬家、小型企业搬迁</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-truck-front text-primary"></i> 大型货车</td>
+                                <td>3000kg</td>
+                                <td>25m³</td>
+                                <td>¥399</td>
+                                <td>¥12/km</td>
+                                <td>大型搬家、公司整体搬迁</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-3">
+                    <strong>说明：</strong> 
+                    1. 起步价包含5公里内运输费用；
+                    2. 人工搬运费用根据楼层和物品情况另行计算；
+                    3. 如需拆装家具、钢琴搬运等特殊服务，请提前说明。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-question-circle"></i> 常见问题</h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                如何预约搬家服务？
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                您可以通过在线注册账户，然后填写搬家信息进行预约。系统会自动为您匹配合适的司机。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                搬家费用如何计算？
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                费用由起步价、超公里费、人工搬运费等组成。具体费用会根据您的物品数量、搬运距离、楼层等因素综合计算。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                如何保证物品安全？
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                我们所有司机都经过实名认证和专业培训。服务过程中，如因司机原因造成物品损坏，我们将按照相关规定进行赔偿。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFour">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                可以取消订单吗？
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                在订单状态为"待派单"或"已派单"时，您可以取消订单。如果司机已出发，可能会产生一定的取消费用。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

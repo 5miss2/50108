@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-cash-stack"></i> 
+                        结算详情 - {{ settlement.settlement_number }}
+                    </h4>
+                    <a href="{{ url_for('driver.settlements') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">结算状态</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <span class="badge bg-{{ 
+                        'warning' if settlement.status == 'pending' else
+                        'info' if settlement.status == 'processing' else
+                        'success'
+                    }}" style="font-size: 1.2rem; padding: 0.5rem 1rem;">
+                        {% if settlement.status == 'pending' %}
+                            <i class="bi bi-clock"></i> 待处理
+                        {% elif settlement.status == 'processing' %}
+                            <i class="bi bi-hourglass-split"></i> 处理中
+                        {% else %}
+                            <i class="bi bi-check-circle"></i> 已完成
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="progress" style="height: 20px;">
+                    {% set progress = 0 %}
+                    {% if settlement.status == 'pending' %}{% set progress = 33 %}
+                    {% elif settlement.status == 'processing' %}{% set progress = 66 %}
+                    {% elif settlement.status == 'completed' %}{% set progress = 100 %}
+                    {% endif %}
+                    <div class="progress-bar" role="progressbar" style="width: {{ progress }}%;" 
+                         aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ progress }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">结算明细</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>结算单号：</strong>{{ settlement.settlement_number }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>创建时间：</strong>{{ settlement.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>订单数量</span>
+                    <span>{{ settlement.total_orders }} 单</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>订单总金额</span>
+                    <span>¥{{ "%.2f"|format(settlement.total_amount) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-warning">
+                    <span>平台服务费 (20%)</span>
+                    <span>- ¥{{ "%.2f"|format(settlement.platform_fee) }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between h4 fw-bold">
+                    <span>您的收益</span>
+                    <span class="text-success">¥{{ "%.2f"|format(settlement.driver_earnings) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">处理时间线</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-calendar-plus text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-2">
+                                <strong>结算创建</strong><br>
+                                <small class="text-muted">{{ settlement.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    {% if settlement.processed_at %}
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-hourglass-split text-info"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-2">
+                                <strong>开始处理</strong><br>
+                                <small class="text-muted">{{ settlement.processed_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    {% endif %}
+                    {% if settlement.completed_at %}
+                    <li>
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-check-circle text-success"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-2">
+                                <strong>结算完成</strong><br>
+                                <small class="text-muted">{{ settlement.completed_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
