@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded-lg mb-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-4">专业搬家服务</h1>
+            <p class="lead">让搬家更简单、更省心。我们提供全程线上化闭环管理，从下单到结算，一站式服务。</p>
+            <hr class="my-4">
+            <p>立即预约，享受专业、高效、安全的搬家服务。</p>
+            {% if not current_user.is_authenticated %}
+                <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}" role="button">
+                    <i class="bi bi-person-plus"></i> 立即注册
+                </a>
+                <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.login') }}" role="button">
+                    <i class="bi bi-box-arrow-in-right"></i> 登录
+                </a>
+            {% else %}
+                {% if current_user.user_type == 'customer' %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('customer.new_order') }}" role="button">
+                        <i class="bi bi-plus-circle"></i> 我要搬家
+                    </a>
+                {% elif current_user.user_type == 'driver' %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('driver.available_orders') }}" role="button">
+                        <i class="bi bi-clipboard-check"></i> 查看可接订单
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="col-md-6 text-center">
+            <i class="bi bi-truck display-1 text-primary"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12 text-center mb-4">
+        <h2>为什么选择我们</h2>
+        <p class="text-muted">专业、高效、安全的搬家服务平台</p>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-clock text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">快速响应</h5>
+                <p class="card-text text-muted">下单后30分钟内派单，司机快速响应</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">安全保障</h5>
+                <p class="card-text text-muted">实名认证司机，全程服务可追溯</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-cash-stack text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">透明报价</h5>
+                <p class="card-text text-muted">价格公开透明，无隐藏费用</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-star text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">优质服务</h5>
+                <p class="card-text text-muted">专业培训司机，好评如潮</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12 text-center mb-4">
+        <h2>服务流程</h2>
+        <p class="text-muted">简单四步，轻松搬家</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+            <i class="bi bi-pencil-square" style="font-size: 2rem;"></i>
+        </div>
+        <h5>1. 在线下单</h5>
+        <p class="text-muted">填写搬家信息，选择车辆类型</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+            <i class="bi bi-person-check" style="font-size: 2rem;"></i>
+        </div>
+        <h5>2. 司机接单</h5>
+        <p class="text-muted">系统自动派单，司机确认接单</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+            <i class="bi bi-truck" style="font-size: 2rem;"></i>
+        </div>
+        <h5>3. 上门服务</h5>
+        <p class="text-muted">司机按时上门，专业搬运</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+            <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+        </div>
+        <h5>4. 完成结算</h5>
+        <p class="text-muted">服务完成，在线评价结算</p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12 text-center mb-4">
+        <h2>车辆类型</h2>
+        <p class="text-muted">多种车型，满足不同需求</p>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-bicycle text-primary" style="font-size: 4rem;"></i>
+                <h5 class="card-title mt-3">小型货车</h5>
+                <p class="card-text text-muted">适合小件搬家、学生搬家</p>
+                <p class="h3 text-primary">¥199<span class="text-muted h6">起</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-primary">
+            <div class="card-header bg-primary text-white text-center">
+                推荐
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-truck text-primary" style="font-size: 4rem;"></i>
+                <h5 class="card-title mt-3">中型货车</h5>
+                <p class="card-text text-muted">适合普通家庭搬家</p>
+                <p class="h3 text-primary">¥299<span class="text-muted h6">起</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-truck-front text-primary" style="font-size: 4rem;"></i>
+                <h5 class="card-title mt-3">大型货车</h5>
+                <p class="card-text text-muted">适合大型搬家、公司搬迁</p>
+                <p class="h3 text-primary">¥399<span class="text-muted h6">起</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

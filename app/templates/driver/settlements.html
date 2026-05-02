@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="bi bi-cash-stack"></i> 结算记录</h4>
+                    <a href="{{ url_for('driver.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        {% if settlements %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>结算单号</th>
+                                    <th>订单数量</th>
+                                    <th>总金额</th>
+                                    <th>平台服务费</th>
+                                    <th>您的收益</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for settlement in settlements %}
+                                <tr>
+                                    <td>{{ settlement.settlement_number }}</td>
+                                    <td>{{ settlement.total_orders }} 单</td>
+                                    <td>¥{{ "%.2f"|format(settlement.total_amount) }}</td>
+                                    <td>¥{{ "%.2f"|format(settlement.platform_fee) }}</td>
+                                    <td class="text-success fw-bold">¥{{ "%.2f"|format(settlement.driver_earnings) }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if settlement.status == 'pending' else
+                                            'info' if settlement.status == 'processing' else
+                                            'success'
+                                        }}">
+                                            {% if settlement.status == 'pending' %}待处理
+                                            {% elif settlement.status == 'processing' %}处理中
+                                            {% else %}已完成{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ settlement.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('driver.settlement_detail', settlement_id=settlement.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            详情
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">暂无结算记录</p>
+                    <a href="{{ url_for('driver.dashboard') }}" class="btn btn-primary mt-2">
+                        返回主页
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

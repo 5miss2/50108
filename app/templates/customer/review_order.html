@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-star"></i> 评价订单</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="mb-2">订单信息</h6>
+                            <p class="mb-1"><strong>订单号：</strong>{{ order.order_number }}</p>
+                            <p class="mb-1"><strong>取货地址：</strong>{{ order.pickup_address[:30] }}{% if order.pickup_address|length > 30 %}...{% endif %}</p>
+                            <p class="mb-1"><strong>送货地址：</strong>{{ order.destination_address[:30] }}{% if order.destination_address|length > 30 %}...{% endif %}</p>
+                            <p class="mb-0"><strong>订单金额：</strong>¥{{ "%.2f"|format(order.total_cost) }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form action="" method="post" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        <h6 class="mb-3">请对本次服务进行评分</h6>
+                        <div class="text-center">
+                            <div class="mb-2">
+                                {% for i in range(1, 6) %}
+                                    <label class="star-rating">
+                                        <input type="radio" name="rating" value="{{ i }}" 
+                                               {% if form.rating.data == i|string %}checked{% endif %}
+                                               class="d-none">
+                                        <i class="bi bi-star" style="font-size: 2.5rem; cursor: pointer; color: #6c757d;"
+                                           onmouseover="this.style.color='#ffc107'"
+                                           onmouseout="if(!this.previousElementSibling.checked) this.style.color='#6c757d'"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <p class="text-muted">点击星星进行评分</p>
+                        </div>
+                        {% for error in form.rating.errors %}
+                            <div class="text-danger small text-center">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.comment.label(class="form-label") }}
+                        {{ form.comment(class="form-control", rows="4", placeholder="请分享您的服务体验（选填）") }}
+                        {% for error in form.comment.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('customer.order_detail', order_id=order.id) }}" 
+                           class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('label.star-rating i');
+    const radioInputs = document.querySelectorAll('label.star-rating input');
+    
+    stars.forEach((star, index) => {
+        star.addEventListener('click', function() {
+            radioInputs[index].checked = true;
+            updateStars(index + 1);
+        });
+        
+        star.addEventListener('mouseover', function() {
+            updateStars(index + 1, true);
+        });
+        
+        star.addEventListener('mouseout', function() {
+            const checkedIndex = Array.from(radioInputs).findIndex(input => input.checked);
+            updateStars(checkedIndex >= 0 ? checkedIndex + 1 : 0);
+        });
+    });
+    
+    function updateStars(highlightCount, hover = false) {
+        stars.forEach((star, index) => {
+            if (index < highlightCount) {
+                star.style.color = '#ffc107';
+                star.classList.remove('bi-star');
+                star.classList.add('bi-star-fill');
+            } else {
+                star.style.color = '#6c757d';
+                star.classList.remove('bi-star-fill');
+                star.classList.add('bi-star');
+            }
+        });
+    }
+    
+    const checkedIndex = Array.from(radioInputs).findIndex(input => input.checked);
+    if (checkedIndex >= 0) {
+        updateStars(checkedIndex + 1);
+    }
+});
+</script>
+{% endblock %}
